@@ -6,7 +6,8 @@
       "Bash(python:*)",
       "Bash(pip show:*)",
       "Bash(cat:*)",
-      "Bash(ruff:*)"
+      "Bash(ruff:*)",
+      "Bash(xargs grep:*)"
     ]
   }
 }
