@@ -3,7 +3,10 @@
     "allow": [
       "Bash(pip install:*)",
       "Bash(ruff check:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(pip show:*)",
+      "Bash(cat:*)",
+      "Bash(ruff:*)"
     ]
   }
 }
