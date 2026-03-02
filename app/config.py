@@ -28,6 +28,13 @@ class Settings(BaseSettings):
     OUTLOOK_SEED_1_PASSWORD: str = ""
     YAHOO_SEED_1_EMAIL: str = ""
     YAHOO_SEED_1_PASSWORD: str = ""
+    AOL_SEED_1_EMAIL: str = ""
+    AOL_SEED_1_PASSWORD: str = ""
+
+    # Inbox placement tuning
+    IMAP_POLL_INTERVAL: int = 15  # seconds between polls
+    IMAP_POLL_TIMEOUT: int = 300  # max seconds to wait
+    IMAP_INITIAL_DELAY: int = 30  # wait before first poll
 
     # CORS
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:8501"]
