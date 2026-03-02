@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes.dmarc_reports import router as dmarc_router
+from app.api.routes.domains import router as domains_router
 from app.config import get_settings
 
 
@@ -35,6 +36,7 @@ app.add_middleware(
 
 
 app.include_router(dmarc_router)
+app.include_router(domains_router)
 
 
 @app.get("/health")
