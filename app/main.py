@@ -5,6 +5,8 @@ from typing import Any
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api.routes.diagnostics import router as diagnostics_router
+from app.api.routes.diagnostics import ws_router as diagnostics_ws_router
 from app.api.routes.dmarc_reports import router as dmarc_router
 from app.api.routes.domains import router as domains_router
 from app.config import get_settings
@@ -35,6 +37,8 @@ app.add_middleware(
 )
 
 
+app.include_router(diagnostics_router)
+app.include_router(diagnostics_ws_router)
 app.include_router(dmarc_router)
 app.include_router(domains_router)
 
