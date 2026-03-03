@@ -1,5 +1,21 @@
 version: "3.8"
 
+x-app-env: &app-env
+  DATABASE_URL: postgresql+asyncpg://inboxpilot:inboxpilot@db:5432/inboxpilot
+  REDIS_URL: redis://redis:6379/0
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+  AWS_ACCESS_KEY_ID: ${AWS_ACCESS_KEY_ID}
+  AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  SES_FROM_ADDRESS: ${SES_FROM_ADDRESS}
+  GMAIL_SEED_1_EMAIL: ${GMAIL_SEED_1_EMAIL}
+  GMAIL_SEED_1_PASSWORD: ${GMAIL_SEED_1_PASSWORD}
+  OUTLOOK_SEED_1_EMAIL: ${OUTLOOK_SEED_1_EMAIL}
+  OUTLOOK_SEED_1_PASSWORD: ${OUTLOOK_SEED_1_PASSWORD}
+  YAHOO_SEED_1_EMAIL: ${YAHOO_SEED_1_EMAIL}
+  YAHOO_SEED_1_PASSWORD: ${YAHOO_SEED_1_PASSWORD}
+  CORS_ORIGINS: '["http://localhost:3000","http://localhost:8501"]'
+
 services:
   db:
     image: postgres:16-alpine
@@ -11,16 +27,66 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inboxpilot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   redis:
     image: redis:7-alpine
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   spamassassin:
     image: instantlinux/spamassassin:latest
     ports:
       - "783:783"
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      <<: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  celery_worker:
+    build: .
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=4
+    environment:
+      <<: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  streamlit:
+    build: .
+    command: streamlit run app/frontend/streamlit_app.py --server.port=8501 --server.address=0.0.0.0
+    ports:
+      - "8501:8501"
+    environment:
+      <<: *app-env
+      API_BASE_URL: http://app:8000
+    depends_on:
+      app:
+        condition: service_healthy
 
 volumes:
   postgres_data:
