@@ -1,0 +1,318 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─────────────────────────────────────────────────────────────────
+   TIER 1 — PRIMITIVES (raw values, never referenced by components)
+───────────────────────────────────────────────────────────────── */
+:root {
+  /* Warm neutrals */
+  --primitive-neutral-0:    #ffffff;
+  --primitive-neutral-50:   #faf9f6;
+  --primitive-neutral-100:  #f5f4f0;
+  --primitive-neutral-200:  #e8e6e0;
+  --primitive-neutral-300:  #d4d1c9;
+  --primitive-neutral-900:  #0f0e0d;
+
+  --primitive-hue-neutral:  85;
+
+  /* Blue accent #2563EB → oklch(0.55 0.20 260) */
+  --primitive-accent-500:   oklch(0.55 0.20 260);
+  --primitive-accent-600:   oklch(0.47 0.21 260);
+  --primitive-accent-200:   oklch(0.84 0.08 260);
+
+  /* 8px spacing scale */
+  --primitive-space-1:    0.25rem;
+  --primitive-space-2:    0.5rem;
+  --primitive-space-4:    1rem;
+  --primitive-space-6:    1.5rem;
+  --primitive-space-8:    2rem;
+  --primitive-space-12:   3rem;
+  --primitive-space-16:   4rem;
+  --primitive-space-24:   6rem;
+
+  /* Motion */
+  --primitive-duration-fast:   150ms;
+  --primitive-duration-base:   300ms;
+  --primitive-duration-slow:   500ms;
+  --primitive-ease-luxury:     cubic-bezier(0.16, 1, 0.3, 1);
+  --primitive-ease-standard:   cubic-bezier(0.4, 0, 0.2, 1);
+  --primitive-ease-snap:       cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   TIER 2 — SEMANTIC TOKENS (light mode defaults)
+───────────────────────────────────────────────────────────────── */
+:root {
+  --color-bg:              var(--primitive-neutral-50);
+  --color-bg-subtle:       var(--primitive-neutral-100);
+  --color-surface:         var(--primitive-neutral-0);
+  --color-surface-raised:  var(--primitive-neutral-0);
+
+  --color-text-primary:    var(--primitive-neutral-900);
+  --color-text-secondary:  oklch(0.45 0.01 var(--primitive-hue-neutral));
+  --color-text-muted:      oklch(0.62 0.01 var(--primitive-hue-neutral));
+
+  --color-border:          oklch(0.88 0.01 var(--primitive-hue-neutral));
+  --color-border-subtle:   oklch(0.93 0.01 var(--primitive-hue-neutral));
+
+  --color-brand:           var(--primitive-accent-500);
+  --color-brand-hover:     var(--primitive-accent-600);
+  --color-brand-subtle:    var(--primitive-accent-200);
+
+  --color-error:           oklch(0.55 0.20 25);
+  --color-error-subtle:    oklch(0.95 0.04 25);
+  --color-success:         oklch(0.55 0.15 145);
+  --color-success-subtle:  oklch(0.95 0.04 145);
+  --color-warning:         oklch(0.70 0.15 75);
+  --color-warning-subtle:  oklch(0.96 0.05 75);
+
+  --duration-enter:        var(--primitive-duration-fast);
+  --duration-exit:         var(--primitive-duration-base);
+  --ease-default:          var(--primitive-ease-luxury);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   DARK MODE — semantic token swaps only
+───────────────────────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --color-bg:              oklch(0.12 0.005 260);
+  --color-bg-subtle:       oklch(0.15 0.005 260);
+  --color-surface:         oklch(0.17 0.005 260);
+  --color-surface-raised:  oklch(0.20 0.005 260);
+
+  --color-text-primary:    oklch(0.93 0.005 260);
+  --color-text-secondary:  oklch(0.72 0.008 260);
+  --color-text-muted:      oklch(0.55 0.008 260);
+
+  --color-border:          oklch(0.28 0.008 260);
+  --color-border-subtle:   oklch(0.22 0.006 260);
+
+  --color-brand:           oklch(0.60 0.15 260);
+  --color-brand-hover:     oklch(0.65 0.15 260);
+  --color-brand-subtle:    oklch(0.25 0.08 260);
+
+  --color-error:           oklch(0.65 0.18 25);
+  --color-error-subtle:    oklch(0.20 0.06 25);
+  --color-success:         oklch(0.65 0.14 145);
+  --color-success-subtle:  oklch(0.18 0.05 145);
+  --color-warning:         oklch(0.78 0.14 75);
+  --color-warning-subtle:  oklch(0.20 0.06 75);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   TIER 3 — COMPONENT TOKENS
+───────────────────────────────────────────────────────────────── */
+:root {
+  --btn-primary-bg:        var(--color-brand);
+  --btn-primary-bg-hover:  var(--color-brand-hover);
+  --btn-primary-text:      var(--primitive-neutral-0);
+  --btn-radius:            0.5rem;
+  --btn-shadow:            0 1px 2px oklch(0 0 0 / 0.08), 0 0 0 1px oklch(0 0 0 / 0.04);
+
+  --card-radius:           1rem;
+  --card-border:           1px solid var(--color-border);
+  --card-shadow:           0 1px 4px oklch(0 0 0 / 0.06);
+
+  --input-radius:          0.5rem;
+  --input-border:          1px solid var(--color-border);
+  --input-focus-ring:      0 0 0 3px var(--color-brand-subtle);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FLUID TYPOGRAPHY SCALE
+───────────────────────────────────────────────────────────────── */
+:root {
+  --text-xs:   clamp(0.75rem,  0.72rem + 0.15vw,  0.8rem);
+  --text-sm:   clamp(0.875rem, 0.84rem + 0.18vw,  0.95rem);
+  --text-base: clamp(1rem,     0.95rem + 0.25vw,  1.1rem);
+  --text-lg:   clamp(1.125rem, 1.05rem + 0.38vw,  1.25rem);
+  --text-xl:   clamp(1.25rem,  1.14rem + 0.57vw,  1.5rem);
+  --text-2xl:  clamp(1.5rem,   1.35rem + 0.75vw,  1.875rem);
+  --text-3xl:  clamp(1.875rem, 1.65rem + 1.13vw,  2.5rem);
+  --text-4xl:  clamp(2.5rem,   2.1rem  + 2vw,     3.5rem);
+  --text-hero: clamp(3.5rem,   2.8rem  + 3.5vw,   6rem);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   BASE RESET & GLOBAL STYLES
+───────────────────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text-primary);
+  font-size: var(--text-base);
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+  transition:
+    background-color var(--primitive-duration-base) var(--primitive-ease-standard),
+    color var(--primitive-duration-base) var(--primitive-ease-standard);
+}
+
+body, h1, h2, h3, h4, h5, h6, p, li, td, th, label, span, a, button {
+  font-optical-sizing: auto;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700;
+  line-height: 1.10;
+}
+
+h1 { font-size: var(--text-4xl); letter-spacing: -0.02em; line-height: 1.05; }
+h2 { font-size: var(--text-3xl); letter-spacing: -0.02em; }
+h3 { font-size: var(--text-2xl); letter-spacing: -0.01em; line-height: 1.25; }
+h4 { font-size: var(--text-xl);  letter-spacing: -0.01em; line-height: 1.25; }
+
+p, li, td {
+  max-width: 65ch;
+  line-height: 1.6;
+  letter-spacing: 0.01em;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FOCUS — double-ring on all interactive elements
+───────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--color-brand-subtle);
+  border-radius: 3px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   BUTTON INTERACTION FEEDBACK
+───────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .btn-interactive {
+    transition:
+      transform var(--primitive-duration-fast) var(--primitive-ease-snap),
+      box-shadow var(--primitive-duration-fast) var(--primitive-ease-snap),
+      background-color var(--primitive-duration-fast) var(--primitive-ease-standard);
+  }
+
+  .btn-interactive:hover  { transform: translateY(-2px); }
+  .btn-interactive:active { transform: scale(0.97); transition-duration: 80ms; }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SKELETON SHIMMER
+───────────────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  from { background-position: -200% center; }
+  to   { background-position:  200% center; }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-bg-subtle) 25%,
+    var(--color-border-subtle) 50%,
+    var(--color-bg-subtle) 75%
+  );
+  background-size: 200% 100%;
+  background-attachment: fixed;
+  border-radius: 0.375rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton { animation: shimmer 1.8s ease-in-out infinite; }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SVG GRAIN OVERLAY
+───────────────────────────────────────────────────────────────── */
+.grain::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 100;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 256px 256px;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   CSS SCROLL-DRIVEN REVEAL
+───────────────────────────────────────────────────────────────── */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: fadeUp linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 30%;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(1.5rem); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   CONTENT VISIBILITY
+───────────────────────────────────────────────────────────────── */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: 0 600px;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   TABULAR NUMBERS
+───────────────────────────────────────────────────────────────── */
+.tabular-nums,
+.score-value,
+.stat-value {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SCROLLBAR
+───────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--color-bg-subtle); }
+::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-text-muted); }
+
+::selection {
+  background: var(--color-brand-subtle);
+  color: var(--color-text-primary);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   LAYOUT HELPERS
+───────────────────────────────────────────────────────────────── */
+.page-container {
+  max-width: 1400px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 5vw, 4rem);
+}
+
+code, kbd, samp, pre {
+  font-size: 0.9em;
+  letter-spacing: -0.01em;
+}
+
+/* Spinner utility */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+.animate-spin-fast {
+  animation: spin 0.7s linear infinite;
+}

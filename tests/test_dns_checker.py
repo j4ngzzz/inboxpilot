@@ -1,3 +1,4 @@
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import dns.resolver
@@ -26,7 +27,7 @@ def _make_checkdmarc_result(
     has_starttls: bool = True,
     reverse_dns_valid: bool = True,
     dnssec_valid: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     if spf_warnings is None:
         spf_warnings = []
     if dkim_selectors is None:

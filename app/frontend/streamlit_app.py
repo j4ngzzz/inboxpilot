@@ -2,6 +2,8 @@
 
 import json
 import time
+from typing import Any
+
 import httpx
 import streamlit as st
 import websocket  # websocket-client
@@ -26,7 +28,7 @@ def badge(label: str, ok: bool) -> str:
     return f":{color}[{symbol} {label}]"
 
 
-def get_health(domain: str) -> dict | None:
+def get_health(domain: str) -> dict[str, Any] | None:
     try:
         r = httpx.get(f"{API_BASE}/api/domains/{domain}/health", timeout=15)
         r.raise_for_status()
@@ -43,7 +45,7 @@ def get_health(domain: str) -> dict | None:
         return None
 
 
-def get_latest_diagnostic(domain: str) -> dict | None:
+def get_latest_diagnostic(domain: str) -> dict[str, Any] | None:
     try:
         r = httpx.get(f"{API_BASE}/api/diagnostics/{domain}/latest", timeout=10)
         r.raise_for_status()
@@ -78,7 +80,7 @@ def trigger_diagnostic(domain: str) -> tuple[str | None, str | None]:
 # Section renderers
 # ---------------------------------------------------------------------------
 
-def render_auth_badges(data: dict) -> None:
+def render_auth_badges(data: dict[str, Any]) -> None:
     spf_ok = (data.get("spf") or {}).get("valid", False)
     dkim_ok = (data.get("dkim") or {}).get("valid", False)
     dmarc_ok = (data.get("dmarc") or {}).get("valid", False)
@@ -106,7 +108,7 @@ def render_health_score(score: int) -> None:
     )
 
 
-def render_dns_details(data: dict) -> None:
+def render_dns_details(data: dict[str, Any]) -> None:
     with st.expander("SPF Details"):
         spf = data.get("spf") or {}
         st.write(f"**Record:** `{spf.get('record') or 'Not found'}`")
@@ -135,7 +137,14 @@ def render_dns_details(data: dict) -> None:
     with st.expander("MX / Transport"):
         mx = data.get("mx_hosts") or []
         if mx:
-            rows = [{"Preference": h["preference"], "Hostname": h["hostname"], "TLS": "✓" if h.get("tls") else "✗"} for h in mx]
+            rows = [
+                {
+                    "Preference": h["preference"],
+                    "Hostname": h["hostname"],
+                    "TLS": "✓" if h.get("tls") else "✗",
+                }
+                for h in mx
+            ]
             st.table(rows)
         else:
             st.write("No MX records found.")
@@ -144,7 +153,7 @@ def render_dns_details(data: dict) -> None:
         st.write(f"**DNSSEC:** {'✓' if data.get('dnssec_enabled') else '✗'}")
 
 
-def render_diagnostic_summary(diag: dict) -> None:
+def render_diagnostic_summary(diag: dict[str, Any]) -> None:
     health = diag.get("health_score") or {}
     if not health:
         st.info("No diagnostic results yet. Run a Full Diagnostic below.")
@@ -178,7 +187,8 @@ def render_diagnostic_summary(diag: dict) -> None:
         for finding, detail in factors.items():
             # Infer severity from keywords in the detail string
             detail_lower = str(detail).lower()
-            if any(w in detail_lower for w in ("fail", "missing", "invalid", "none", "error", "no ")):
+            bad = ("fail", "missing", "invalid", "none", "error", "no ")
+            if any(w in detail_lower for w in bad):
                 icon = ":red[●]"
             elif any(w in detail_lower for w in ("warn", "partial", "weak", "low")):
                 icon = ":orange[●]"
@@ -191,7 +201,7 @@ def render_diagnostic_summary(diag: dict) -> None:
         st.caption(f"Last diagnostic: {diag['completed_at']}")
 
 
-def render_inbox_placement(health: dict) -> None:
+def render_inbox_placement(health: dict[str, Any]) -> None:
     """Show inbox placement table from health_score if present."""
     placement_data = (health.get("health_score") or {}).get("inbox_placement_detail")
     if not placement_data:
@@ -212,7 +222,10 @@ def render_inbox_placement(health: dict) -> None:
         rows.append(
             {
                 "Provider": entry.get("provider", ""),
-                "Placement": f"{cell_color(entry.get('placement', ''))} {entry.get('placement', '—')}",
+                "Placement": (
+                    f"{cell_color(entry.get('placement', ''))}"
+                    f" {entry.get('placement', '—')}"
+                ),
                 "Latency (s)": entry.get("latency_seconds", "—"),
             }
         )

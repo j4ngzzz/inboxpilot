@@ -117,8 +117,9 @@ def _poll_single_seed(
     start = time.monotonic()
 
     while time.monotonic() - start < timeout:
-        conn = imaplib.IMAP4_SSL(imap_host, imap_port)
+        conn: imaplib.IMAP4_SSL | None = None
         try:
+            conn = imaplib.IMAP4_SSL(imap_host, imap_port)
             conn.login(seed_email, password)
 
             # Check inbox folder first.
@@ -147,7 +148,8 @@ def _poll_single_seed(
                     latency_seconds=round(elapsed, 2),
                 )
         finally:
-            conn.logout()
+            if conn is not None:
+                conn.logout()
 
         time.sleep(interval)
 

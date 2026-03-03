@@ -3,7 +3,7 @@ import io
 import uuid
 import zipfile
 from datetime import datetime
-from typing import TypedDict
+from typing import Any, TypedDict
 
 import parsedmarc
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -35,7 +35,7 @@ class IngestResult(TypedDict):
     record_count: int
 
 
-def parse_dmarc_bytes(data: bytes, filename: str) -> dict:
+def parse_dmarc_bytes(data: bytes, filename: str) -> dict[str, Any]:
     """Decompress (if needed) and parse a DMARC aggregate report to a dict.
 
     Supports .xml, .gz, and .zip input formats.
@@ -74,22 +74,22 @@ def _to_datetime(val: object) -> datetime:
     return datetime.utcnow()
 
 
-def _extract_records(report: dict) -> list[ParsedRecord]:
+def _extract_records(report: dict[str, Any]) -> list[ParsedRecord]:
     """Map parsedmarc record dicts to ParsedRecord TypedDicts."""
     records: list[ParsedRecord] = []
 
     for rec in report.get("records", []):
-        source: dict = rec.get("source", {})
-        alignment: dict = rec.get("alignment", {})
-        auth: dict = rec.get("auth_results", {})
+        source: dict[str, Any] = rec.get("source", {})
+        alignment: dict[str, Any] = rec.get("alignment", {})
+        auth: dict[str, Any] = rec.get("auth_results", {})
 
-        dkim_list: list[dict] = auth.get("dkim", [])
-        spf_list: list[dict] = auth.get("spf", [])
+        dkim_list: list[dict[str, Any]] = auth.get("dkim", [])
+        spf_list: list[dict[str, Any]] = auth.get("spf", [])
 
         dkim_result = dkim_list[0].get("result", "none") if dkim_list else "none"
         spf_result = spf_list[0].get("result", "none") if spf_list else "none"
 
-        identifiers: dict = rec.get("identifiers", {})
+        identifiers: dict[str, Any] = rec.get("identifiers", {})
 
         records.append(
             ParsedRecord(
@@ -122,8 +122,8 @@ async def ingest_report(
     """
     report = parse_dmarc_bytes(data, filename)
 
-    metadata: dict = report.get("report_metadata", {})
-    policy: dict = report.get("policy_published", {})
+    metadata: dict[str, Any] = report.get("report_metadata", {})
+    policy: dict[str, Any] = report.get("policy_published", {})
     raw_records = _extract_records(report)
 
     total_messages = sum(r["count"] for r in raw_records)
