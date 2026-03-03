@@ -27,6 +27,8 @@ dependencies = [
     "boto3",
     "pydantic-settings",
     "httpx",
+    "streamlit",
+    "websocket-client",
 ]
 
 [project.optional-dependencies]
